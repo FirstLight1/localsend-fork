@@ -35,6 +35,7 @@ class SettingsState with SettingsStateMappable {
   final bool shareViaLinkAutoAccept;
   final int discoveryTimeout;
   final bool advancedSettings;
+  final String? receiveCompleteScript; // null = disabled, path to shell script to execute when receiving files is complete
 
   const SettingsState({
     required this.showToken,
@@ -63,5 +64,6 @@ class SettingsState with SettingsStateMappable {
     required this.shareViaLinkAutoAccept,
     required this.discoveryTimeout,
     required this.advancedSettings,
+    required this.receiveCompleteScript,
   });
 }

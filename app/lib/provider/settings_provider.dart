@@ -70,6 +70,7 @@ class SettingsService extends PureNotifier<SettingsState> {
     shareViaLinkAutoAccept: _persistence.getShareViaLinkAutoAccept(),
     discoveryTimeout: _persistence.getDiscoveryTimeout(),
     advancedSettings: _persistence.getAdvancedSettingsEnabled(),
+    receiveCompleteScript: _persistence.getReceiveCompleteScript(),
   );
 
   Future<void> setAlias(String alias) async {
@@ -245,6 +246,13 @@ class SettingsService extends PureNotifier<SettingsState> {
 
     state = state.copyWith(
       shareViaLinkAutoAccept: shareViaLinkAutoAccept,
+    );
+  }
+
+  Future<void> setReceiveCompleteScript(String? scriptPath) async {
+    await _persistence.setReceiveCompleteScript(scriptPath);
+    state = state.copyWith(
+      receiveCompleteScript: scriptPath,
     );
   }
 }

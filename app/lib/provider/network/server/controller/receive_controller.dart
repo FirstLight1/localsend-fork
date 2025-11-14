@@ -41,6 +41,7 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/directories.dart';
 import 'package:localsend_app/util/native/file_saver.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
+import 'package:localsend_app/util/native/script_executor.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
 import 'package:localsend_app/util/simple_server.dart';
 import 'package:localsend_app/widget/dialogs/open_file_dialog.dart';
@@ -627,6 +628,24 @@ class ReceiveController {
         });
       }
       _logger.info('Received all files.');
+      
+      // Execute receive complete script if configured
+      final scriptPath = settings.receiveCompleteScript;
+      if (scriptPath != null && scriptPath.isNotEmpty && !hasError) {
+        final receivedFilePaths = session.files.values
+            .where((f) => f.status == FileStatus.finished && f.path != null)
+            .map((f) => f.path!)
+            .toList();
+        
+        if (receivedFilePaths.isNotEmpty) {
+          _logger.info('Executing receive complete script: $scriptPath');
+          // Execute script asynchronously without blocking
+          unawaited(executeReceiveCompleteScript(
+            scriptPath: scriptPath,
+            filePaths: receivedFilePaths,
+          ));
+        }
+      }
     }
 
     return server.getState().session?.files[fileId]?.status == FileStatus.finished

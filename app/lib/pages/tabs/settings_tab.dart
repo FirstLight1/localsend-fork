@@ -20,6 +20,7 @@ import 'package:localsend_app/util/alias_generator.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/native/macos_channel.dart';
 import 'package:localsend_app/util/native/pick_directory_path.dart';
+import 'package:localsend_app/util/native/pick_file_path.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/custom_dropdown_button.dart';
 import 'package:localsend_app/widget/dialogs/encryption_disabled_notice.dart';
@@ -250,6 +251,52 @@ class SettingsTab extends StatelessWidget {
                           await ref.notifier(settingsProvider).setSaveToHistory(b);
                         },
                       ),
+                      if (vm.advanced && checkPlatformWithFileSystem())
+                        _SettingsEntry(
+                          label: 'Receive Complete Script',
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Theme.of(context).inputDecorationTheme.fillColor,
+                                    shape: RoundedRectangleBorder(borderRadius: Theme.of(context).inputDecorationTheme.borderRadius),
+                                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                                  ),
+                                  onPressed: () async {
+                                    final scriptPath = await pickFilePath(
+                                      allowedExtensions: defaultTargetPlatform == TargetPlatform.windows
+                                          ? ['sh', 'bat', 'cmd', 'ps1']
+                                          : ['sh'],
+                                    );
+                                    if (scriptPath != null) {
+                                      await ref.notifier(settingsProvider).setReceiveCompleteScript(scriptPath);
+                                    }
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 5),
+                                    child: Text(
+                                      vm.settings.receiveCompleteScript ?? 'None',
+                                      style: Theme.of(context).textTheme.titleMedium,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (vm.settings.receiveCompleteScript != null) ...[
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  tooltip: 'Clear',
+                                  onPressed: () async {
+                                    await ref.notifier(settingsProvider).setReceiveCompleteScript(null);
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                   if (vm.advanced)
